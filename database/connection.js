@@ -12,15 +12,22 @@ export function openDatabase(path = process.env.MEETING_ROOM_DB ?? defaultDataba
   return db;
 }
 
-export function initializeDatabase(db) {
+export function writeTransaction(db, operation) {
   db.exec('BEGIN IMMEDIATE');
   try {
-    for (const filename of ['schema.sql', 'seed.sql']) {
-      db.exec(readFileSync(new URL(filename, import.meta.url), 'utf8'));
-    }
+    const result = operation();
     db.exec('COMMIT');
+    return result;
   } catch (error) {
     db.exec('ROLLBACK');
     throw error;
   }
+}
+
+export function initializeDatabase(db) {
+  writeTransaction(db, () => {
+    for (const filename of ['schema.sql', 'seed.sql']) {
+      db.exec(readFileSync(new URL(filename, import.meta.url), 'utf8'));
+    }
+  });
 }

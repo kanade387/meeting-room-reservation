@@ -43,3 +43,5 @@ CREATE INDEX IF NOT EXISTS reservations_room_date
     ON reservations (room_id, meeting_date, status, start_hour, end_hour);
 CREATE INDEX IF NOT EXISTS reservations_user
     ON reservations (user_id, created_at);
+CREATE INDEX IF NOT EXISTS reservations_status_created
+    ON reservations (status, created_at);
