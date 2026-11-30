@@ -6,6 +6,8 @@ const pages = new Map([
   ['/', ['index.html', 'text/html']],
   ['/styles.css', ['styles.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
+  ['/api.js', ['api.js', 'text/javascript']],
+  ['/demo.js', ['demo.js', 'text/javascript']],
 ]);
 
 function json(response, status, body) {
