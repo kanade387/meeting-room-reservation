@@ -1,0 +1,17 @@
+:root {
+  font-family: "Inter", "Microsoft YaHei", sans-serif;
+  color: #182821;
+  background: #eff4ef;
+}
+
+body { margin: 0; }
+main { width: min(960px, calc(100% - 48px)); margin: 0 auto; padding: 56px 0; }
+header { border-bottom: 1px solid #cedad0; margin-bottom: 36px; }
+h1 { margin: 0 0 24px; font-size: clamp(1.8rem, 5vw, 3rem); }
+h2 { font-size: 1.25rem; }
+.rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; padding: 0; list-style: none; }
+.rooms li { background: #fff; border: 1px solid #d9e3da; border-radius: 14px; padding: 24px; }
+.room-number { color: #286a50; font-weight: 700; font-size: .85rem; }
+.rooms h3 { margin: 12px 0; }
+.rooms p { color: #42574a; margin: 8px 0 0; }
+#status:empty { display: none; }
