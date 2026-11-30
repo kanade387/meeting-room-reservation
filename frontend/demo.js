@@ -84,6 +84,12 @@ export function createDemoApi(storage) {
     },
     async logout() { currentUser = undefined; },
     async rooms() { requireRole(); return read().rooms.filter((room) => !room.deleted); },
+    async roomHistory() {
+      requireRole('admin');
+      return read().rooms.slice().reverse().map((room) => ({
+        ...room, createdAt: room.createdAt ?? null, deletedAt: room.deletedAt ?? null,
+      }));
+    },
     async available(slot) {
       requireRole();
       validateSlot(slot);
@@ -161,7 +167,8 @@ export function createDemoApi(storage) {
       if (state.rooms.some((room) => !room.deleted && room.id !== id && room.roomNumber === body.roomNumber)) {
         throw new Error('该房号已存在。');
       }
-      const room = id == null ? { id: ++state.lastRoomId } : state.rooms.find((item) => item.id === id && !item.deleted);
+      const room = id == null ? { id: ++state.lastRoomId, createdAt: new Date().toISOString() }
+        : state.rooms.find((item) => item.id === id && !item.deleted);
       if (!room) throw new Error('会议室不存在。');
       Object.assign(room, body);
       if (id == null) state.rooms.push(room);
@@ -174,6 +181,7 @@ export function createDemoApi(storage) {
       const room = state.rooms.find((item) => item.id === id && !item.deleted);
       if (!room) throw new Error('会议室不存在。');
       room.deleted = true;
+      room.deletedAt = new Date().toISOString();
       write(state);
     },
   };

@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `GET /api/health` | 开发自检 | 返回 `data.status`。 |
 | `GET /api/rooms` | 用户、管理员 | 返回会议室数组。 |
+| `GET /api/rooms/history` | 管理员 | 返回所有会议室创建记录，包括已删除记录，并附带 `createdAt` 和 `deletedAt`。旧记录的创建时间可能为 `null`。 |
 | `POST /api/auth/login` | 访客 | 验证 `username, password, role`，返回 `{id, username, role}` 并设置会话 Cookie。 |
 | `POST /api/auth/logout` | 所有角色 | 清除会话，返回 204。 |
 | `POST /api/rooms` | 管理员 | 输入 `name, roomNumber, capacity, area, purpose`，返回新建会议室和状态码 201。 |

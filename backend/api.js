@@ -1,5 +1,5 @@
 import { findAccount, hashPassword, verifyPassword } from '../database/accounts.js';
-import { createRoom, deleteRoom, updateRoom } from '../database/rooms.js';
+import { createRoom, deleteRoom, listRoomHistory, updateRoom } from '../database/rooms.js';
 import {
   cancelReservation, createReservation, getReservation, listAvailableRooms,
   listReservations, recordUsage, reviewReservation,
@@ -67,6 +67,12 @@ export function createApiHandler(db) {
       methods: {
         GET: { run: () => listRooms(db) },
         POST: { role: 'admin', json: true, status: 201, run: ({ body }) => createRoom(db, body) },
+      },
+    },
+    {
+      path: /^\/api\/rooms\/history$/,
+      methods: {
+        GET: { role: 'admin', run: () => listRoomHistory(db) },
       },
     },
     {

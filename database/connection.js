@@ -25,12 +25,26 @@ export function writeTransaction(db, operation) {
 }
 
 export function initializeDatabase(db) {
-  migrateRoomNumbers(db);
+  migrateDatabase(db);
   writeTransaction(db, () => {
     for (const filename of ['schema.sql', 'seed.sql']) {
       db.exec(readFileSync(new URL(filename, import.meta.url), 'utf8'));
     }
   });
+}
+
+export function migrateDatabase(db) {
+  migrateRoomNumbers(db);
+  const missingCreationTime = db.prepare(`
+    SELECT 1
+    WHERE EXISTS (SELECT 1 FROM pragma_table_info('rooms'))
+      AND NOT EXISTS (SELECT 1 FROM pragma_table_info('rooms') WHERE name = 'created_at')
+  `);
+  if (missingCreationTime.get()) {
+    writeTransaction(db, () => {
+      if (missingCreationTime.get()) db.exec('ALTER TABLE rooms ADD COLUMN created_at TEXT');
+    });
+  }
 }
 
 function hasLegacyRoomNumberConstraint(db) {

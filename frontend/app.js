@@ -14,6 +14,7 @@ const dialog = $('#dialog');
 let user;
 let view = 'rooms';
 let criteria = null;
+let showRoomHistory = false;
 let loadId = 0;
 
 function element(tag, text = '', className = '') {
@@ -239,6 +240,19 @@ function renderManage(rooms) {
   }, '暂无会议室。');
 }
 
+function renderRoomHistory(rooms) {
+  table($('#manage-list'), ['会议室', '房号', '容纳人数', '面积', '用途', '状态', '创建时间', '删除时间'],
+    rooms, (room) => {
+      const deleted = Boolean(room.deletedAt || room.deleted);
+      return [
+        room.name, room.roomNumber, String(room.capacity), `${room.area} ㎡`, room.purpose,
+        element('span', deleted ? '已删除' : '在用', deleted ? 'badge' : 'badge approved'),
+        room.createdAt ? dateTime(room.createdAt) : '未记录',
+        room.deletedAt ? dateTime(room.deletedAt) : (deleted ? '未记录' : '—'),
+      ];
+    }, '暂无会议室创建记录。');
+}
+
 function roomForm(room) {
   const form = $('#room-form-template').content.firstElementChild.cloneNode(true);
   if (room) {
@@ -281,8 +295,15 @@ async function navigate(next, notice = '') {
       const rooms = slot ? await api.available(slot) : await api.rooms();
       if (requestId === loadId) renderRooms(rooms, slot);
     } else if (next === 'manage') {
-      const rooms = await api.rooms();
-      if (requestId === loadId) renderManage(rooms);
+      const history = showRoomHistory;
+      $('#manage-active').setAttribute('aria-pressed', String(!history));
+      $('#manage-history').setAttribute('aria-pressed', String(history));
+      $('#add-room').hidden = history;
+      const rooms = history ? await api.roomHistory() : await api.rooms();
+      if (requestId === loadId) {
+        if (history) renderRoomHistory(rooms);
+        else renderManage(rooms);
+      }
     } else {
       const filters = { scope: next };
       if ($('#status-filter').value) filters.status = $('#status-filter').value;
@@ -328,6 +349,7 @@ $('#logout').addEventListener('click', (event) => run(event.currentTarget, async
   ++loadId;
   user = undefined;
   criteria = null;
+  showRoomHistory = false;
   $('#workspace').hidden = true;
   $('#logout').hidden = true;
   $('#login').hidden = false;
@@ -340,6 +362,14 @@ $('#status-filter').addEventListener('change', () => navigate(view));
 $('#usage-filter').addEventListener('change', () => navigate(view));
 $('#close-dialog').addEventListener('click', () => dialog.close());
 $('#add-room').addEventListener('click', () => roomForm());
+$('#manage-active').addEventListener('click', () => {
+  showRoomHistory = false;
+  navigate('manage');
+});
+$('#manage-history').addEventListener('click', () => {
+  showRoomHistory = true;
+  navigate('manage');
+});
 $('#clear-search').addEventListener('click', () => {
   criteria = null;
   navigate('rooms');

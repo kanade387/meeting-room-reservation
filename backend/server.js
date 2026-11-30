@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { migrateRoomNumbers, openDatabase } from '../database/connection.js';
+import { migrateDatabase, openDatabase } from '../database/connection.js';
 import { createRequestHandler } from './app.js';
 
 const db = openDatabase();
@@ -12,10 +12,10 @@ try {
 }
 
 try {
-  migrateRoomNumbers(db);
+  migrateDatabase(db);
 } catch (error) {
   db.close();
-  console.error('会议室房号规则升级失败：', error.message);
+  console.error('会议室数据库升级失败：', error.message);
   process.exit(1);
 }
 

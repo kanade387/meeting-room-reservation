@@ -90,6 +90,8 @@ button:disabled { opacity: .55; cursor: wait; }
 .search { grid-template-columns: 1.3fr 1fr 1fr 1fr auto; align-items: end; padding: 18px; }
 .section-heading { margin: 24px 0 12px; }
 .section-heading h2 { font-size: 1.15rem; }
+.room-management { flex-wrap: wrap; }
+.room-management [aria-pressed="true"] { background: var(--primary); color: #fff; }
 .room-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; }
 .card { display: grid; justify-items: start; gap: 6px; padding: 20px; }
 .card button { margin-top: 8px; }

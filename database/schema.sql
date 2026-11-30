@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS rooms (
     capacity INTEGER NOT NULL CHECK (capacity > 0),
     area REAL NOT NULL CHECK (area > 0),
     purpose TEXT NOT NULL,
+    created_at TEXT,
     deleted_at TEXT
 ) STRICT;
 

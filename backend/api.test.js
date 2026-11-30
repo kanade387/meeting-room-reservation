@@ -148,6 +148,12 @@ test('frontend API client completes approval, rejection and cancellation over HT
   const replacement = await asAdmin(() => liveApi.saveRoom(null, roomBody));
   assert.notEqual(replacement.id, created.id);
   await assert.rejects(asAdmin(() => liveApi.saveRoom(null, roomBody)), /房号已存在/);
+  assert.equal((await user('/api/rooms/history')).status, 403);
+  const history = (await asAdmin(() => liveApi.roomHistory())).filter(({ roomNumber }) => roomNumber === roomBody.roomNumber);
+  assert.deepEqual(history.map(({ id }) => id), [replacement.id, created.id]);
+  assert.ok(history.every(({ createdAt }) => createdAt));
+  assert.equal(history[0].deletedAt, null);
+  assert.ok(history[1].deletedAt);
   const used = await asAdmin(() => liveApi.reservations({ scope: 'all', usageStatus: 'used' }));
   assert.equal((await asAdmin(() => liveApi.usage(used[0].id, { usageStatus: 'unused' }))).usageStatus, 'unused');
   const persisted = openDatabase(databasePath);

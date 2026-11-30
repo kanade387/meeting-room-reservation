@@ -20,6 +20,7 @@ export const liveApi = {
   login: (body) => request('/auth/login', 'POST', body),
   logout: () => request('/auth/logout', 'POST'),
   rooms: () => request('/rooms'),
+  roomHistory: () => request('/rooms/history'),
   available: (params) => request(query('/rooms/available', params)),
   saveRoom: (id, body) => id == null ? request('/rooms', 'POST', body) : request(`/rooms/${id}`, 'PATCH', body),
   deleteRoom: (id) => request(`/rooms/${id}`, 'DELETE'),

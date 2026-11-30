@@ -82,7 +82,13 @@
         <div id="record-list" class="panel table-panel"></div>
       </section>
       <section id="manage-view" data-page="manage" hidden>
-        <div class="section-heading"><h2>会议室列表</h2><button id="add-room">添加会议室</button></div>
+        <div class="section-heading room-management">
+          <div class="actions" role="group" aria-label="会议室列表类型">
+            <button id="manage-active" type="button" class="secondary" aria-pressed="true">在用会议室</button>
+            <button id="manage-history" type="button" class="secondary" aria-pressed="false">历史会议室</button>
+          </div>
+          <button id="add-room" type="button">添加会议室</button>
+        </div>
         <div id="manage-list" class="panel table-panel"></div>
       </section>
     </section>

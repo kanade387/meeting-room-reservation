@@ -8,7 +8,7 @@ import { Worker } from 'node:worker_threads';
 import { createAccount, findAccount, verifyPassword } from './accounts.js';
 import { initializeDatabase, openDatabase } from './connection.js';
 import { seedDemoData } from './demo-data.js';
-import { createRoom, deleteRoom, listRooms, updateRoom } from './rooms.js';
+import { createRoom, deleteRoom, listRoomHistory, listRooms, updateRoom } from './rooms.js';
 import {
   cancelReservation, createReservation, getReservation, listAvailableRooms,
   listReservations, recordUsage, reviewReservation,
@@ -100,9 +100,13 @@ test('deleted room numbers can be reused after upgrading an existing database', 
   try {
     const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8')
       .replace('room_number TEXT NOT NULL,', 'room_number TEXT NOT NULL UNIQUE,')
+      .replace('    created_at TEXT,\n', '')
       .replace(/CREATE UNIQUE INDEX IF NOT EXISTS rooms_active_number[^;]+;/, '');
     db.exec(schema);
-    db.exec(readFileSync(new URL('./seed.sql', import.meta.url), 'utf8'));
+    db.exec(`
+      INSERT INTO rooms (name, room_number, capacity, area, purpose)
+      VALUES ('旧会议室 A', 'A101', 8, 24, '测试'), ('旧会议室 B', 'B201', 16, 48, '测试');
+    `);
     const user = createAccount(db, { username: 'legacy-user', password: 'test-only', role: 'user' });
     const old = listRooms(db).find(({ roomNumber }) => roomNumber === 'B201');
     const original = createReservation(db, user.id, { ...slot, roomId: old.id });
@@ -119,6 +123,12 @@ test('deleted room numbers can be reused after upgrading an existing database', 
     const historical = getReservation(db, user.id, original.id);
     assert.equal(historical.roomId, old.id);
     assert.equal(historical.roomName, old.name);
+    const history = listRoomHistory(db).filter(({ roomNumber }) => roomNumber === old.roomNumber);
+    assert.deepEqual(history.map(({ id }) => id), [replacement.id, old.id]);
+    assert.ok(history[0].createdAt);
+    assert.equal(history[0].deletedAt, null);
+    assert.equal(history[1].createdAt, null);
+    assert.ok(history[1].deletedAt);
     assert.equal(db.prepare('PRAGMA foreign_key_check').get(), undefined);
   } finally {
     db.close();

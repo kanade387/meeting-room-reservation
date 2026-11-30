@@ -9,6 +9,14 @@ export function listRooms(db) {
   `).all();
 }
 
+export function listRoomHistory(db) {
+  return db.prepare(`
+    SELECT ${roomColumns}, r.created_at AS createdAt, r.deleted_at AS deletedAt
+    FROM rooms AS r
+    ORDER BY r.created_at DESC, r.id DESC
+  `).all();
+}
+
 export function getRoom(db, id) {
   return db.prepare(`SELECT ${roomColumns} FROM rooms AS r WHERE r.id = ? AND r.deleted_at IS NULL`).get(id);
 }
@@ -30,7 +38,8 @@ export function createRoom(db, body) {
   const fields = roomFields(body);
   try {
     return db.prepare(`
-      INSERT INTO rooms (name, room_number, capacity, area, purpose) VALUES (?, ?, ?, ?, ?)
+      INSERT INTO rooms (name, room_number, capacity, area, purpose, created_at)
+      VALUES (?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
       RETURNING id, name, room_number AS roomNumber, capacity, area, purpose
     `).get(...fields);
   } catch (error) {
