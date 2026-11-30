@@ -8,15 +8,99 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>会议室预约系统</h1>
-    </header>
-    <section aria-labelledby="room-title">
-      <h2 id="room-title">会议室目录</h2>
-      <p id="status" role="status">正在加载会议室…</p>
-      <ul id="rooms" class="rooms"></ul>
+  <header class="topbar">
+    <div class="shell bar">
+      <a class="brand" href="/">会议室预约系统</a>
+      <div class="actions">
+        <a id="mode-link" class="quiet" href="?mode=api">切换到接口模式</a>
+        <button id="logout" class="secondary" hidden>退出登录</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="login" class="login">
+      <div class="login-intro">
+        <p id="mode-label" class="mode">演示模式</p>
+        <h1>预约合适的<br>会议空间</h1>
+        <p>按日期、时段和人数查找会议室，跟踪预约审批结果。</p>
+      </div>
+      <div class="panel login-panel">
+        <div class="login-links">
+          <a id="user-entry" href="?role=user">预约用户</a>
+          <a id="admin-entry" href="?role=admin">会议室管理员</a>
+        </div>
+        <h2 id="login-title">预约用户登录</h2>
+        <form id="login-form">
+          <label>用户名 <input name="username" autocomplete="username" required></label>
+          <label>密码 <input name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit">登录</button>
+          <button type="button" id="demo-login" class="secondary">使用演示账号</button>
+        </form>
+        <p id="login-error" class="error" role="alert" hidden></p>
+      </div>
+    </section>
+    <section id="workspace" hidden>
+      <div class="workspace-header">
+        <div><p id="identity" class="mode"></p><h1 id="page-title">会议室</h1></div>
+        <nav id="navigation" aria-label="工作台">
+          <button data-view="rooms">会议室</button>
+          <button data-view="mine">我的预约</button>
+          <button data-view="all" data-admin>全部预约</button>
+          <button data-view="manage" data-admin>管理会议室</button>
+        </nav>
+      </div>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <section id="rooms-view" data-page="rooms">
+        <form id="search-form" class="panel search">
+          <label>会议日期 <input type="date" name="meetingDate" required></label>
+          <label>开始时间 <select name="startHour" required></select></label>
+          <label>结束时间 <select name="endHour" required></select></label>
+          <label>会议人数 <input type="number" name="attendeeCount" min="1" step="1" value="4" required></label>
+          <button type="submit">查找可用会议室</button>
+        </form>
+        <div class="section-heading">
+          <h2 id="room-list-title">所有会议室</h2>
+          <button id="clear-search" class="secondary" hidden>查看全部</button>
+        </div>
+        <div id="room-list" class="room-grid"></div>
+      </section>
+      <section id="records-view" data-page="mine all" hidden>
+        <div class="filters">
+          <label>预约状态
+            <select id="status-filter">
+              <option value="">全部</option><option value="pending">待审批</option>
+              <option value="approved">已通过</option><option value="rejected">已驳回</option>
+              <option value="cancelled">已取消</option>
+            </select>
+          </label>
+          <label id="usage-filter-label" hidden>使用情况
+            <select id="usage-filter">
+              <option value="">全部</option><option value="used">已使用</option><option value="unused">未使用</option>
+            </select>
+          </label>
+        </div>
+        <div id="record-list" class="panel table-panel"></div>
+      </section>
+      <section id="manage-view" data-page="manage" hidden>
+        <div class="section-heading"><h2>会议室列表</h2><button id="add-room">添加会议室</button></div>
+        <div id="manage-list" class="panel table-panel"></div>
+      </section>
     </section>
   </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-heading"><h2 id="dialog-title"></h2><button id="close-dialog" class="secondary" aria-label="关闭">关闭</button></div>
+    <div id="dialog-body"></div>
+    <p id="dialog-error" class="error" role="alert" hidden></p>
+  </dialog>
+  <template id="room-form-template">
+    <form>
+      <label>名称 <input name="name" required></label>
+      <label>房号 <input name="roomNumber" required></label>
+      <label>容纳人数 <input type="number" name="capacity" min="1" step="1" required></label>
+      <label>面积（㎡） <input type="number" name="area" min="0.01" step="0.01" required></label>
+      <label>用途 <input name="purpose" required></label>
+      <button type="submit">保存会议室</button>
+    </form>
+  </template>
 </body>
 </html>

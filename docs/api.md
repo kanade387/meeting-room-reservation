@@ -1,26 +1,26 @@
 # 接口与业务规则
 
-本文件是三人协作时使用的初始约定。标记为“待实现”的接口用于编写页面模拟响应和后端路由。路径统一以 `/api` 开头，JSON 使用 camelCase，成功响应为 `{"data": ...}`，失败响应为 `{"error":{"code":"TIME_CONFLICT","message":"所选会议室在该时段已被占用"}}`。
+路径统一以 `/api` 开头，JSON 使用 camelCase，成功响应为 `{"data": ...}`，失败响应为 `{"error":{"code":"TIME_CONFLICT","message":"所选会议室在该时段已被占用"}}`。登录后，浏览器通过同源会话 Cookie 发送身份。会话有效期为 8 小时，重启服务后需要重新登录。
 
 ## 接口
 
-| 方法与路径 | 调用角色 | 输入和输出 | 状态 |
-| --- | --- | --- | --- |
-| `GET /api/health` | 开发自检 | 返回 `data.status` | 已实现 |
-| `GET /api/rooms` | 用户、管理员 | 返回会议室数组。当前骨架直接开放只读列表，接入登录后增加身份校验。 | 已实现列表 |
-| `POST /api/auth/login` | 访客 | `username, password, role`，返回账号 ID 和实际角色。服务端核对所选入口角色，建立会话。 | 待实现 |
-| `POST /api/auth/logout` | 用户、管理员 | 清除会话。 | 待实现 |
-| `POST /api/rooms` | 管理员 | `name, roomNumber, capacity, area, purpose` | 待实现 |
-| `PATCH /api/rooms/:id` | 管理员 | 与新增使用相同字段，可传要修改的字段。 | 待实现 |
-| `DELETE /api/rooms/:id` | 管理员 | 标记删除，保留历史预约关联。 | 待实现 |
-| `GET /api/rooms/available` | 用户、管理员 | 查询参数 `meetingDate, startHour, endHour, attendeeCount`，返回符合条件的会议室数组。 | 待实现 |
-| `POST /api/reservations` | 用户、管理员 | `roomId, meetingDate, startHour, endHour, attendeeCount, subject`，返回新建预约。 | 待实现 |
-| `GET /api/reservations?scope=mine` | 用户、管理员 | 返回当前账号的预约。可使用 `status` 筛选。 | 待实现 |
-| `GET /api/reservations?scope=all` | 管理员 | 返回所有预约。可使用 `status, usageStatus` 筛选。 | 待实现 |
-| `GET /api/reservations/:id` | 预约人、管理员 | 返回单条预约及审批信息。 | 待实现 |
-| `POST /api/reservations/:id/review` | 管理员 | `decision` 为 `approved` 或 `rejected`，驳回时提供 `rejectionReason`。 | 待实现 |
-| `POST /api/reservations/:id/cancel` | 预约人 | 直接取消本人已通过预约，返回更新后的记录。 | 待实现 |
-| `PATCH /api/reservations/:id/usage` | 管理员 | 为已结束的已通过预约登记 `usageStatus`，可取 `used` 或 `unused`。 | 待实现 |
+| 方法与路径 | 调用角色 | 输入和输出 |
+| --- | --- | --- |
+| `GET /api/health` | 开发自检 | 返回 `data.status`。 |
+| `GET /api/rooms` | 用户、管理员 | 返回会议室数组。 |
+| `POST /api/auth/login` | 访客 | 验证 `username, password, role`，返回 `{id, username, role}` 并设置会话 Cookie。 |
+| `POST /api/auth/logout` | 所有角色 | 清除会话，返回 204。 |
+| `POST /api/rooms` | 管理员 | 输入 `name, roomNumber, capacity, area, purpose`，返回新建会议室和状态码 201。 |
+| `PATCH /api/rooms/:id` | 管理员 | 可传要修改的字段，返回更新后的会议室。 |
+| `DELETE /api/rooms/:id` | 管理员 | 标记删除，保留历史预约关联，返回 204。 |
+| `GET /api/rooms/available` | 用户、管理员 | 查询参数 `meetingDate, startHour, endHour, attendeeCount`，返回符合条件的会议室数组。 |
+| `POST /api/reservations` | 用户、管理员 | 输入 `roomId, meetingDate, startHour, endHour, attendeeCount, subject`，返回新建预约和状态码 201。 |
+| `GET /api/reservations?scope=mine` | 用户、管理员 | 返回当前账号的预约。可使用 `status` 筛选。 |
+| `GET /api/reservations?scope=all` | 管理员 | 返回所有预约。可使用 `status, usageStatus` 筛选。 |
+| `GET /api/reservations/:id` | 预约人、管理员 | 返回单条预约及审批信息。 |
+| `POST /api/reservations/:id/review` | 管理员 | `decision` 为 `approved` 或 `rejected`，驳回时提供 `rejectionReason`。 |
+| `POST /api/reservations/:id/cancel` | 预约人 | 直接取消本人已通过预约，返回更新后的记录。 |
+| `PATCH /api/reservations/:id/usage` | 管理员 | 为已结束的已通过预约登记 `usageStatus`，可取 `used` 或 `unused`。 |
 
 会议室响应示例：
 

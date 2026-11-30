@@ -1,17 +1,136 @@
 :root {
   font-family: "Inter", "Microsoft YaHei", sans-serif;
-  color: #182821;
-  background: #eff4ef;
+  color: #172d29;
+  background: #f4f7f4;
+  font-synthesis: none;
+  line-height: 1.55;
+  --primary: #146652;
+  --dark: #104d40;
+  --muted: #4c615b;
+  --border: #d6e2dd;
+  --surface: #fff;
 }
 
-body { margin: 0; }
-main { width: min(960px, calc(100% - 48px)); margin: 0 auto; padding: 56px 0; }
-header { border-bottom: 1px solid #cedad0; margin-bottom: 36px; }
-h1 { margin: 0 0 24px; font-size: clamp(1.8rem, 5vw, 3rem); }
-h2 { font-size: 1.25rem; }
-.rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; padding: 0; list-style: none; }
-.rooms li { background: #fff; border: 1px solid #d9e3da; border-radius: 14px; padding: 24px; }
-.room-number { color: #286a50; font-weight: 700; font-size: .85rem; }
-.rooms h3 { margin: 12px 0; }
-.rooms p { color: #42574a; margin: 8px 0 0; }
-#status:empty { display: none; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 300px; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--primary); }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 3px solid #418572; outline-offset: 3px; }
+.shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+
+.topbar { border-bottom: 1px solid var(--border); background: var(--surface); }
+.bar, .actions, .workspace-header, .section-heading, .dialog-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bar, .workspace-header, .section-heading, .dialog-heading { justify-content: space-between; }
+.bar { min-height: 68px; }
+.brand { text-decoration: none; color: inherit; font-weight: 750; }
+.quiet { color: var(--muted); font-size: .88rem; }
+main { padding-block: 48px 72px; }
+
+.login {
+  margin-block: clamp(24px, 6vh, 84px);
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(24px, 7vw, 112px);
+  align-items: center;
+}
+.login-intro { padding: 24px 0; }
+.login-intro h1 { font-size: clamp(2.7rem, 6vw, 5rem); letter-spacing: -.055em; line-height: 1.1; margin: 12px 0 18px; }
+.login-intro p:last-child { color: var(--muted); }
+.mode, .room-number { color: var(--primary); font-size: .86rem; font-weight: 700; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.login-panel { padding: clamp(20px, 4vw, 36px); }
+.login-panel h2 { margin: 20px 0 12px; font-size: 1.4rem; }
+.login-links, nav, .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.login-links a, nav button {
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  text-decoration: none;
+}
+.login-links a:hover, nav button:hover { color: var(--dark); background: #eaf2ef; }
+[aria-current="page"] { color: var(--dark) !important; background: #e2efe9 !important; font-weight: 750; }
+
+form { display: grid; gap: 12px; }
+label { display: grid; gap: 5px; font-size: .9rem; font-weight: 650; }
+input, select, textarea {
+  min-width: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #acbeb6;
+  border-radius: 8px;
+  color: inherit;
+  background: var(--surface);
+}
+textarea { resize: vertical; min-height: 76px; }
+button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:hover { background: var(--dark); }
+button:disabled { opacity: .55; cursor: wait; }
+.secondary { background: #edf4f0; color: var(--dark); border-color: var(--border); }
+.secondary:hover { background: #dcece4; }
+.danger { background: #f9eeee; color: #852e2f; border-color: #e9caca; }
+.danger:hover { background: #f1dddd; }
+
+.workspace-header { align-items: end; margin-bottom: 24px; flex-wrap: wrap; }
+.workspace-header h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.search { grid-template-columns: 1.3fr 1fr 1fr 1fr auto; align-items: end; padding: 18px; }
+.section-heading { margin: 24px 0 12px; }
+.section-heading h2 { font-size: 1.15rem; }
+.room-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; }
+.card { display: grid; justify-items: start; gap: 6px; padding: 20px; }
+.card button { margin-top: 8px; }
+.card p:not(.room-number), .empty { color: var(--muted); }
+.empty { padding: 18px; }
+.notice, .error { border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; background: #e4f0ec; }
+.error { color: #852e2f; background: #f9eeee; margin: 12px 0 0; }
+.filters { margin-bottom: 12px; }
+.filters label { min-width: 125px; }
+.table-panel { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+th { background: #edf3ef; white-space: nowrap; }
+td:nth-child(n+2) { white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.badge { padding: 4px 8px; border-radius: 6px; font-size: .82rem; color: #394b46; background: #edf1ef; }
+.badge.pending { color: #764f12; background: #fff1d5; }
+.badge.approved { color: #155740; background: #e2f3e8; }
+.badge.rejected { color: #852e2f; background: #f9eeee; }
+
+dialog {
+  width: min(520px, calc(100% - 28px));
+  max-height: calc(100% - 48px);
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+}
+dialog::backdrop { background: #142e29a0; }
+.dialog-heading { align-items: start; margin-bottom: 14px; }
+.dialog-heading h2 { font-size: 1.22rem; overflow-wrap: anywhere; }
+.details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 16px; }
+.details dt { color: var(--muted); }
+.details dd { margin: 0; overflow-wrap: anywhere; }
+#dialog-body form + form { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+@media (max-width: 750px) {
+  .shell { width: calc(100% - 28px); }
+  main { padding-top: 28px; }
+  .login { grid-template-columns: 1fr; margin-block: 0; gap: 8px; }
+  .search { grid-template-columns: 1fr 1fr; }
+  .search button { grid-column: 1 / -1; }
+}

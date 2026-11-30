@@ -1,6 +1,6 @@
 # 会议室预约系统
 
-面向预约用户和会议室管理员的课程实训项目。使用 Node.js 24、原生 HTML/CSS/JavaScript 和 SQLite，本地启动无需安装第三方 npm 依赖。当前版本已经连通网页、会议室列表接口和 SQLite 样例库。
+面向预约用户和会议室管理员的课程实训项目。使用 Node.js 24、原生 HTML/CSS/JavaScript 和 SQLite，本地启动无需安装第三方 npm 依赖。
 
 ## 本地启动
 
@@ -9,10 +9,15 @@
 ```sh
 node --version
 npm run db:init
+npm run db:demo
 npm start
 ```
 
-打开 <http://127.0.0.1:3000>，可看到两间样例会议室。也可访问 <http://127.0.0.1:3000/api/health> 检查服务。初始化脚本可重复执行。各成员使用自己本地的 SQLite 文件，提交 SQL 和代码即可。
+如果 Windows PowerShell 拦截 `npm.ps1`，请将命令中的 `npm` 改为 `npm.cmd`。只需运行 `npm run db:demo` 即可完成初始化和本地样例数据导入。
+
+打开[接口模式](http://127.0.0.1:3000/?mode=api)，在对应角色入口登录。预约用户为 `demo-user`，管理员为 `demo-admin`，两者密码均为 `demo123`。在接口模式中，两个账号通过同一个服务读取和更新同一份 SQLite 数据。
+
+打开[演示模式](http://127.0.0.1:3000/)可用浏览器本地数据体验页面。该模式的记录和接口模式的 SQLite 记录分别保存。可访问 [服务自检](http://127.0.0.1:3000/api/health)确认服务已启动。
 
 ## 三人分工
 
@@ -24,8 +29,8 @@ npm start
 
 三人在各自分支上开发，例如 `feat/frontend`、`feat/backend`、`feat/database`。通过 PR 合并到 `main`。改动共享字段或接口时，在同一个 PR 更新 [接口与规则](docs/api.md)，由调用方确认。每个人随功能补充设计说明和验收记录，供最终课程报告汇总。
 
-## 当前交付与后续验收
+## 验收
 
-已实现 `GET /api/health`、`GET /api/rooms` 及会议室目录页。登录鉴权、管理员增删改、筛选提交、审批取消和记录查询是后续开发任务。数据库表结构和 API 草案可用于并行开发。
+运行 `npm test` 可以验证前端 API 客户端经过 HTTP 连接后端并操作 SQLite，以及数据库并发抢订。接口说明见 [接口与规则](docs/api.md)，初始化和查询说明见 [数据库接入](database/README.md)。
 
 联调顺序为管理员建房、用户筛选并提交、另一用户收到重叠提示、管理员审批、预约人直接取消、时段重新开放。补测容量不足、整小时约束、驳回理由、权限隔离和历史记录。
