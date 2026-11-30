@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `connection.js` | `openDatabase`、`initializeDatabase` | 服务启动时打开一次连接并启用外键约束，退出时关闭。 |
 | `accounts.js` | `createAccount`、`findAccount`、`verifyPassword` | 登录查询拿到 `{id, username, role, passwordHash}` 后校验密码，HTTP 响应只返回身份字段。 |
-| `rooms.js` | `listRooms`、`getRoom`、`createRoom`、`updateRoom`、`deleteRoom` | 房间写操作由管理员路由授权。更新支持部分字段。删除后从目录移除并保留预约关联。 |
+| `rooms.js` | `listRooms`、`getRoom`、`createRoom`、`updateRoom`、`deleteRoom` | 房间写操作由管理员路由授权。更新支持部分字段。删除后从目录移除，原预约仍关联原会议室，房号可以重新使用。 |
 | `reservations.js` | `listAvailableRooms`、`createReservation`、`listReservations`、`getReservation`、`reviewReservation`、`cancelReservation`、`recordUsage` | 预约读写所需的账号 ID 由后端会话提供。返回字段与 [接口约定](../docs/api.md) 一致。 |
 
 数据访问函数的首个参数是数据库连接，密码校验只接收密码和哈希。房间 ID、预约 ID、用户 ID、小时和人数使用数字。参考调用方式：

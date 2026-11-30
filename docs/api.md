@@ -12,7 +12,7 @@
 | `POST /api/auth/logout` | 所有角色 | 清除会话，返回 204。 |
 | `POST /api/rooms` | 管理员 | 输入 `name, roomNumber, capacity, area, purpose`，返回新建会议室和状态码 201。 |
 | `PATCH /api/rooms/:id` | 管理员 | 可传要修改的字段，返回更新后的会议室。 |
-| `DELETE /api/rooms/:id` | 管理员 | 标记删除，保留历史预约关联，返回 204。 |
+| `DELETE /api/rooms/:id` | 管理员 | 从可用目录移除会议室并释放房号，保留历史预约关联，返回 204。 |
 | `GET /api/rooms/available` | 用户、管理员 | 查询参数 `meetingDate, startHour, endHour, attendeeCount`，返回符合条件的会议室数组。 |
 | `POST /api/reservations` | 用户、管理员 | 输入 `roomId, meetingDate, startHour, endHour, attendeeCount, subject`，返回新建预约和状态码 201。 |
 | `GET /api/reservations?scope=mine` | 用户、管理员 | 返回当前账号的预约。可使用 `status` 筛选。 |

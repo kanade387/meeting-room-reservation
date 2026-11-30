@@ -8,12 +8,15 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS rooms (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
-    room_number TEXT NOT NULL UNIQUE,
+    room_number TEXT NOT NULL,
     capacity INTEGER NOT NULL CHECK (capacity > 0),
     area REAL NOT NULL CHECK (area > 0),
     purpose TEXT NOT NULL,
     deleted_at TEXT
 ) STRICT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS rooms_active_number
+    ON rooms (room_number) WHERE deleted_at IS NULL;
 
 CREATE TABLE IF NOT EXISTS reservations (
     id INTEGER PRIMARY KEY,

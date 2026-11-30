@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { openDatabase } from '../database/connection.js';
+import { migrateRoomNumbers, openDatabase } from '../database/connection.js';
 import { createRequestHandler } from './app.js';
 
 const db = openDatabase();
@@ -8,6 +8,14 @@ try {
 } catch {
   db.close();
   console.error('数据库尚未初始化，请先运行 npm run db:init。');
+  process.exit(1);
+}
+
+try {
+  migrateRoomNumbers(db);
+} catch (error) {
+  db.close();
+  console.error('会议室房号规则升级失败：', error.message);
   process.exit(1);
 }
 

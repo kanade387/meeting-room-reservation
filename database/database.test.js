@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, rmdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -90,6 +90,36 @@ test('capacity, half-open slots, permission and reservation transitions stay con
     deleteRoom(db, slot.roomId);
     assert.equal(listRooms(db).some(({ id }) => id === room.id || id === slot.roomId), false);
     assert.ok(getReservation(db, user.id, pending.id).roomName);
+  } finally {
+    db.close();
+  }
+});
+
+test('deleted room numbers can be reused after upgrading an existing database', () => {
+  const db = openDatabase(':memory:');
+  try {
+    const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8')
+      .replace('room_number TEXT NOT NULL,', 'room_number TEXT NOT NULL UNIQUE,')
+      .replace(/CREATE UNIQUE INDEX IF NOT EXISTS rooms_active_number[^;]+;/, '');
+    db.exec(schema);
+    db.exec(readFileSync(new URL('./seed.sql', import.meta.url), 'utf8'));
+    const user = createAccount(db, { username: 'legacy-user', password: 'test-only', role: 'user' });
+    const old = listRooms(db).find(({ roomNumber }) => roomNumber === 'B201');
+    const original = createReservation(db, user.id, { ...slot, roomId: old.id });
+    deleteRoom(db, old.id);
+    initializeDatabase(db);
+    assert.equal(db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
+    assert.equal(listRooms(db).some(({ id }) => id === old.id), false);
+    const replacement = createRoom(db, { ...old, name: '新会议室' });
+    assert.notEqual(replacement.id, old.id);
+    assert.throws(() => createRoom(db, old), { code: 'ROOM_NUMBER_EXISTS' });
+    assert.throws(() => updateRoom(db, replacement.id, { roomNumber: 'A101' }), { code: 'ROOM_NUMBER_EXISTS' });
+    initializeDatabase(db);
+    assert.equal(listRooms(db).filter(({ roomNumber }) => roomNumber === old.roomNumber).length, 1);
+    const historical = getReservation(db, user.id, original.id);
+    assert.equal(historical.roomId, old.id);
+    assert.equal(historical.roomName, old.name);
+    assert.equal(db.prepare('PRAGMA foreign_key_check').get(), undefined);
   } finally {
     db.close();
   }

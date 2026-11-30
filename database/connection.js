@@ -25,9 +25,38 @@ export function writeTransaction(db, operation) {
 }
 
 export function initializeDatabase(db) {
+  migrateRoomNumbers(db);
   writeTransaction(db, () => {
     for (const filename of ['schema.sql', 'seed.sql']) {
       db.exec(readFileSync(new URL(filename, import.meta.url), 'utf8'));
     }
   });
+}
+
+function hasLegacyRoomNumberConstraint(db) {
+  return db.prepare(`
+    SELECT 1 FROM pragma_index_list('rooms') AS idx
+    JOIN pragma_index_info(idx.name) AS col
+    WHERE idx.origin = 'u'
+    GROUP BY idx.name
+    HAVING count(*) = 1 AND min(col.name) = 'room_number'
+  `).get() !== undefined;
+}
+
+export function migrateRoomNumbers(db) {
+  if (!hasLegacyRoomNumberConstraint(db)) return;
+  const { foreign_keys: foreignKeys } = db.prepare('PRAGMA foreign_keys').get();
+  // Rebuild the parent table without changing the room IDs used by reservations.
+  db.exec('PRAGMA foreign_keys = OFF');
+  try {
+    writeTransaction(db, () => {
+      if (!hasLegacyRoomNumberConstraint(db)) return;
+      db.exec(readFileSync(new URL('./migrate-room-numbers.sql', import.meta.url), 'utf8'));
+      if (db.prepare('PRAGMA foreign_key_check').get()) {
+        throw new Error('会议室迁移后的外键校验失败。');
+      }
+    });
+  } finally {
+    db.exec(`PRAGMA foreign_keys = ${foreignKeys ? 'ON' : 'OFF'}`);
+  }
 }

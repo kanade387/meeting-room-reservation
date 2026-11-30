@@ -158,7 +158,7 @@ export function createDemoApi(storage) {
     async saveRoom(id, body) {
       requireRole('admin');
       const state = read();
-      if (state.rooms.some((room) => room.id !== id && room.roomNumber === body.roomNumber)) {
+      if (state.rooms.some((room) => !room.deleted && room.id !== id && room.roomNumber === body.roomNumber)) {
         throw new Error('该房号已存在。');
       }
       const room = id == null ? { id: ++state.lastRoomId } : state.rooms.find((item) => item.id === id && !item.deleted);

@@ -145,6 +145,9 @@ test('frontend API client completes approval, rejection and cancellation over HT
   assert.equal((await asAdmin(() => liveApi.saveRoom(created.id, { capacity: 22 }))).capacity, 22);
   await asAdmin(() => liveApi.deleteRoom(created.id));
   assert.equal((await asUser(() => liveApi.rooms())).some((room) => room.id === created.id), false);
+  const replacement = await asAdmin(() => liveApi.saveRoom(null, roomBody));
+  assert.notEqual(replacement.id, created.id);
+  await assert.rejects(asAdmin(() => liveApi.saveRoom(null, roomBody)), /房号已存在/);
   const used = await asAdmin(() => liveApi.reservations({ scope: 'all', usageStatus: 'used' }));
   assert.equal((await asAdmin(() => liveApi.usage(used[0].id, { usageStatus: 'unused' }))).usageStatus, 'unused');
   const persisted = openDatabase(databasePath);
